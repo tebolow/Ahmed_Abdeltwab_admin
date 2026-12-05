@@ -25,7 +25,7 @@ export class SocialsComponent implements OnInit {
   }
 
   loadSocials(): void {
-    this.http.get<any>(`${environment.apiUrl}/socials/getSocials`).subscribe({
+    this.http.get<any>(`${environment.apiUrl}/socials/getSocials?fresh=1`).subscribe({
       next: (res) => {
         this.socials = res?.data || [];
       },

@@ -40,7 +40,7 @@ export class AddProjectComponent implements OnInit {
 
     this.projectId = this.route.snapshot.paramMap.get('id');
     if (this.projectId) {
-      this.http.get<any>(`${this.baseURL}/projects/getProject/${this.projectId}`).subscribe({
+      this.http.get<any>(`${this.baseURL}/projects/getProject/${this.projectId}?fresh=1`).subscribe({
         next: (res) => {
           this.existingProject = res?.data || null;
           this.skills = Array.isArray(this.existingProject?.skills)

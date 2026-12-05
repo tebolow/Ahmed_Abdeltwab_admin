@@ -14,7 +14,7 @@ export class DataService {
   currentData$ = this.dataSubject.asObservable();
 
   loadData() {
-    return this.http.get<any>(`${this.baseURL}/data/getData`).pipe(
+    return this.http.get<any>(`${this.baseURL}/data/getData?fresh=1`).pipe(
       tap((res) => {
         if (res?.data) {
           this.dataSubject.next(res.data);

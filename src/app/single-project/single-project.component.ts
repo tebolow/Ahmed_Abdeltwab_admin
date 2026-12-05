@@ -32,7 +32,7 @@ export class SingleProjectComponent implements OnInit {
       return;
     }
 
-    this.http.get<any>(`${this.baseURL}/projects/getProject/${id}`).subscribe({
+    this.http.get<any>(`${this.baseURL}/projects/getProject/${id}?fresh=1`).subscribe({
       next: (res) => {
         this.project = res?.data || null;
         if (this.project) {

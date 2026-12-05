@@ -45,7 +45,7 @@ export class PortfolioComponent implements OnInit {
 
   fetchProjects(): void {
     this.isLoading = true;
-    this.http.get<any>(`${this.baseURL}/projects/getProjects`).subscribe({
+    this.http.get<any>(`${this.baseURL}/projects/getProjects?fresh=1`).subscribe({
       next: (res) => {
         this.projects = res?.data || [];
         this.isLoading = false;
