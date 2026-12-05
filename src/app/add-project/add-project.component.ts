@@ -84,6 +84,7 @@ export class AddProjectComponent implements OnInit {
     payload.set('brief', String(raw.get('brief') || '').trim());
     payload.set('description', String(raw.get('description') || '').trim());
     payload.set('category', String(raw.get('category') || '').trim());
+    payload.set('liveUrl', String(raw.get('liveUrl') || '').trim());
     payload.set('skills', JSON.stringify(this.skills));
 
     this.isSubmitting = true;

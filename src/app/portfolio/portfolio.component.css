@@ -248,6 +248,14 @@
 .btn-secondary {
   background-color: var(--bg-elevated);
   color: var(--text-primary);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.live-link-btn {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .btn-danger {

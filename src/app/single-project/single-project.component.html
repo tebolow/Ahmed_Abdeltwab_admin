@@ -8,7 +8,12 @@
     <article class="project-detail">
       <div class="top-actions">
         <button type="button" class="btn-secondary" (click)="goBack()">← Back</button>
-        <button type="button" class="modifyButton" (click)="editProject()">Edit Project</button>
+        <div class="right-actions">
+          @if (project.liveUrl) {
+            <a class="btn-secondary live-link-btn" [href]="project.liveUrl" target="_blank" rel="noopener noreferrer">Visit Live Project ↗</a>
+          }
+          <button type="button" class="modifyButton" (click)="editProject()">Edit Project</button>
+        </div>
       </div>
 
       <header class="project-header">

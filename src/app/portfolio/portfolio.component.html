@@ -89,6 +89,9 @@
             <div class="actions">
               <button type="button" class="btn-secondary" (click)="goToSingleProject(project._id)">View</button>
               <button type="button" class="btn-secondary" (click)="goToEditProject(project._id)">Edit</button>
+              @if (project.liveUrl) {
+                <a class="btn-secondary live-link-btn" [href]="project.liveUrl" target="_blank" rel="noopener noreferrer">Live Site ↗</a>
+              }
               <button type="button" class="btn-danger" (click)="deleteProject(project)">Delete</button>
             </div>
           </div>

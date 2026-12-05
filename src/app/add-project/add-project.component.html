@@ -40,6 +40,17 @@
         </datalist>
       </div>
 
+      <div class="field">
+        <label for="proj-liveUrl">Live / Production URL (optional)</label>
+        <input
+          id="proj-liveUrl"
+          type="url"
+          name="liveUrl"
+          [value]="existingProject?.liveUrl || ''"
+          placeholder="https://your-live-project.com"
+        />
+      </div>
+
       <div class="media-grid">
         <div class="field">
           <label for="proj-thumb">Thumbnail Image {{ projectId ? '(optional to replace)' : '*' }}</label>
