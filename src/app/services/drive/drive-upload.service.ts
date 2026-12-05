@@ -9,6 +9,15 @@ interface DriveTokenResponse {
   folderId?: string;
 }
 
+interface CloudinarySignatureResponse {
+  enabled: boolean;
+  cloudName?: string;
+  apiKey?: string;
+  timestamp?: number;
+  signature?: string;
+  folder?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -20,6 +29,40 @@ export class DriveUploadService {
     return firstValueFrom(
       this.http.get<DriveTokenResponse>(`${this.baseURL}/media/drive-token`)
     );
+  }
+
+  async getCloudinarySignature(folder = 'portfolio'): Promise<CloudinarySignatureResponse> {
+    return firstValueFrom(
+      this.http.get<CloudinarySignatureResponse>(`${this.baseURL}/media/cloudinary-signature?folder=${encodeURIComponent(folder)}`)
+    );
+  }
+
+  async uploadToCloudinaryDirect(file: File, folder = 'portfolio'): Promise<string> {
+    const sig = await this.getCloudinarySignature(folder);
+    if (!sig.enabled || !sig.cloudName || !sig.apiKey || !sig.signature || !sig.timestamp) {
+      throw new Error('Cloudinary direct upload is not enabled');
+    }
+
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    const resourceType = isPdf ? 'raw' : 'auto';
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('api_key', sig.apiKey);
+    formData.append('timestamp', String(sig.timestamp));
+    formData.append('signature', sig.signature);
+    formData.append('folder', sig.folder || folder);
+
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloudName}/${resourceType}/upload`, {
+      method: 'POST',
+      body: formData
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data?.secure_url) {
+      throw new Error(data?.error?.message || 'Cloudinary upload failed');
+    }
+
+    return data.secure_url;
   }
 
   async uploadFileDirect(file: File, session: DriveTokenResponse): Promise<string> {

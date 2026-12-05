@@ -91,22 +91,27 @@ export class AddProjectComponent implements OnInit {
 
     try {
       const driveSession = await this.driveUpload.getDriveSession();
+      const cloudSig = driveSession.enabled ? { enabled: false } : await this.driveUpload.getCloudinarySignature('portfolio/projects');
+
+      const uploadOne = async (file: File): Promise<string | File> => {
+        if (driveSession.enabled) {
+          return this.driveUpload.uploadFileDirect(file, driveSession);
+        }
+        if (cloudSig.enabled) {
+          return this.driveUpload.uploadToCloudinaryDirect(file, 'portfolio/projects');
+        }
+        return file;
+      };
 
       const thumb = raw.get('thumb') as File | null;
       if (thumb && thumb.size > 0) {
-        if (driveSession.enabled) {
-          payload.set('thumb', await this.driveUpload.uploadFileDirect(thumb, driveSession));
-        } else {
-          payload.set('thumb', thumb);
-        }
+        payload.set('thumb', await uploadOne(thumb));
       }
 
       const imgs = (raw.getAll('imgs') as File[]).filter((f) => f && f.size > 0);
       if (imgs.length > 0) {
-        if (driveSession.enabled) {
-          const uploadedImgs = await Promise.all(
-            imgs.map((file) => this.driveUpload.uploadFileDirect(file, driveSession))
-          );
+        if (driveSession.enabled || cloudSig.enabled) {
+          const uploadedImgs = await Promise.all(imgs.map((file) => uploadOne(file) as Promise<string>));
           payload.set('imgs', JSON.stringify(uploadedImgs));
         } else {
           imgs.forEach((file) => payload.append('imgs', file));
@@ -115,11 +120,7 @@ export class AddProjectComponent implements OnInit {
 
       const video = raw.get('video') as File | null;
       if (video && video.size > 0) {
-        if (driveSession.enabled) {
-          payload.set('video', await this.driveUpload.uploadFileDirect(video, driveSession));
-        } else {
-          payload.set('video', video);
-        }
+        payload.set('video', await uploadOne(video));
       }
 
       const request$ = this.projectId

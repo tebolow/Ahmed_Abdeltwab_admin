@@ -141,12 +141,20 @@ export class DataFormComponent implements OnInit, OnDestroy {
 
     try {
       const driveSession = await this.driveUpload.getDriveSession();
+      const cloudSig = driveSession.enabled ? { enabled: false } : await this.driveUpload.getCloudinarySignature('portfolio/site');
+
       for (const fileField of ['logo', 'homeImage', 'aboutImage', 'cv']) {
         const file = raw.get(fileField) as File | null;
         if (file && file.size > 0) {
           if (driveSession.enabled) {
             const drivePath = await this.driveUpload.uploadFileDirect(file, driveSession);
             payload.set(fileField, drivePath);
+          } else if (cloudSig.enabled) {
+            const cloudUrl = await this.driveUpload.uploadToCloudinaryDirect(
+              file,
+              fileField === 'cv' ? 'portfolio/cv' : 'portfolio/site'
+            );
+            payload.set(fileField, cloudUrl);
           } else {
             payload.set(fileField, file);
           }
